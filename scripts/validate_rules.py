@@ -11,7 +11,7 @@ from pathlib import Path
 CONF = Path(__file__).resolve().parents[1] / "AI-Only-Proxy.conf"
 
 ALLOWED_POLICY_GROUPS = frozenset(
-    {"Cursor", "OpenAI", "Claude", "Gemini", "Krill", "Kiro", "Manus"}
+    {"OpenAI", "Claude"}
 )
 
 
@@ -96,25 +96,9 @@ def main() -> int:
         if policy != "DIRECT" and policy not in ALLOWED_POLICY_GROUPS:
             errors.append(f"未允许的策略组: {policy}")
 
-    cursor_hosts = [
-        "api2.cursor.sh",
-        "accounts.spacex.ai",
-        "accounts.x.ai",
-        "grok.com",
-    ]
-    for h in cursor_hosts:
-        if resolve(h, rules) != "Cursor":
-            errors.append(f"Cursor 应走 Cursor 组: {h} -> {resolve(h, rules)}")
-
     service_checks = [
         ("chatgpt.com", "OpenAI"),
         ("claude.ai", "Claude"),
-        ("gemini.google.com", "Gemini"),
-        ("api.krill-code.net", "Krill"),
-        ("kiro.dev", "Kiro"),
-        ("manus.im", "Manus"),
-        ("api.manus.ai", "Manus"),
-        ("manus.computer", "Manus"),
     ]
     for h, group in service_checks:
         if resolve(h, rules) != group:
@@ -186,8 +170,8 @@ def main() -> int:
             errors.append(f"普通站点应 DIRECT: {h} -> {resolve(h, rules)}")
 
     false_pos = [
-        ("cursor.sh.example.com", "DIRECT"),
-        ("notcursor.sh", "DIRECT"),
+        ("openai.com.example.com", "DIRECT"),
+        ("notopenai.com", "DIRECT"),
     ]
     for h, want in false_pos:
         got = resolve(h, rules)
