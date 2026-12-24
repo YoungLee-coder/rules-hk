@@ -1,0 +1,263 @@
+# Egern | 中国大陆网络。仅在本地副本填写订阅，请勿公开含订阅的文件。
+# 将下方 urls: [] 换成 urls: ["你的订阅地址"]，导入后先在「主节点」选节点。
+# REJECT 表示拒绝连接。没有节点时，代理流量默认拒绝，不自动直连。
+ipv6: false
+allow_external_connections: false
+close_connections_on_policy_change: true
+hijack_dns: ['*']
+real_ip_domains: ['*.local', '*.lan']
+
+policy_groups:
+  - select:
+      name: 主节点
+      policies: [REJECT]
+      urls: []
+  # 展开主节点中的订阅，允许各组选不同节点；首项仍可跟随主节点。
+  - select:
+      name: OpenAI-选节点
+      policies: [主节点]
+      flatten: true
+  - select:
+      name: Claude-选节点
+      policies: [主节点]
+      flatten: true
+  - select:
+      name: 其他海外-选节点
+      policies: [主节点]
+      flatten: true
+  - select:
+      name: OpenAI
+      policies: [主节点, DIRECT, OpenAI-选节点]
+  - select:
+      name: Claude
+      policies: [主节点, DIRECT, Claude-选节点]
+  - select:
+      name: 其他海外
+      policies: [主节点, 其他海外-选节点]
+
+dns:
+  # Egern 的 bootstrap 仅支持直连 UDP；使用 IP 形式的 DoH 和末尾通配规则以减少调用。
+  bootstrap: [223.5.5.5]
+  skip_tls_verify: false
+  hosts:
+    localhost: 127.0.0.1
+  # Egern 的代理 DNS 固定直连，不经过 forward。
+  proxy_nameservers:
+    - https://223.6.6.6/dns-query
+  upstreams:
+    domestic:
+      - https://223.5.5.5/dns-query
+      - https://223.6.6.6/dns-query
+    overseas:
+      - https://1.1.1.1/dns-query
+      - https://1.0.0.1/dns-query
+  forward:
+    - domain_suffix: {match: 'local', value: system}
+    - domain_suffix: {match: 'lan', value: system}
+    - domain_suffix: {match: 'cn', value: domestic}
+    - domain_suffix: {match: 'qq.com', value: domestic}
+    - domain_suffix: {match: 'weixin.qq.com', value: domestic}
+    - domain_suffix: {match: 'wechat.com', value: domestic}
+    - domain_suffix: {match: 'tencent.com', value: domestic}
+    - domain_suffix: {match: 'myqcloud.com', value: domestic}
+    - domain_suffix: {match: 'taobao.com', value: domestic}
+    - domain_suffix: {match: 'tmall.com', value: domestic}
+    - domain_suffix: {match: 'alicdn.com', value: domestic}
+    - domain_suffix: {match: 'aliyun.com', value: domestic}
+    - domain_suffix: {match: 'alipay.com', value: domestic}
+    - domain_suffix: {match: 'jd.com', value: domestic}
+    - domain_suffix: {match: '360buyimg.com', value: domestic}
+    - domain_suffix: {match: 'baidu.com', value: domestic}
+    - domain_suffix: {match: 'bdstatic.com', value: domestic}
+    - domain_suffix: {match: 'bilibili.com', value: domestic}
+    - domain_suffix: {match: 'hdslb.com', value: domestic}
+    - domain_suffix: {match: 'zhihu.com', value: domestic}
+    - domain_suffix: {match: 'douyin.com', value: domestic}
+    - domain_suffix: {match: 'bytedance.com', value: domestic}
+    - domain_suffix: {match: 'toutiao.com', value: domestic}
+    - domain_suffix: {match: '163.com', value: domestic}
+    - domain_suffix: {match: '126.com', value: domestic}
+    - domain_suffix: {match: 'weibo.com', value: domestic}
+    - domain_suffix: {match: 'xiaomi.com', value: domestic}
+    - domain_suffix: {match: 'mi.com', value: domestic}
+    - domain_suffix: {match: 'meituan.com', value: domestic}
+    - domain_suffix: {match: 'dianping.com', value: domestic}
+    - domain_suffix: {match: 'ele.me', value: domestic}
+    - domain_suffix: {match: 'ctrip.com', value: domestic}
+    - domain_suffix: {match: '12306.cn', value: domestic}
+    - domain_suffix: {match: 'hsbc.com.hk', value: domestic}
+    - domain_suffix: {match: 'hk.hsbc.com', value: domestic}
+    - domain_suffix: {match: 'hangseng.com', value: domestic}
+    - domain_suffix: {match: 'bochk.com', value: domestic}
+    - domain: {match: 'www.sc.com', value: domestic}
+    - domain_suffix: {match: 'sc.com.hk', value: domestic}
+    - domain_suffix: {match: 'hk.sc.com', value: domestic}
+    - domain_suffix: {match: 'standardchartered.com.hk', value: domestic}
+    - domain_suffix: {match: 'citibank.com.hk', value: domestic}
+    - domain_suffix: {match: 'citi.com.hk', value: domestic}
+    - domain_suffix: {match: 'dbs.com.hk', value: domestic}
+    - domain_suffix: {match: 'ocbc.com.hk', value: domestic}
+    - domain_suffix: {match: 'hkbea.com', value: domestic}
+    - domain_suffix: {match: 'dahsing.com', value: domestic}
+    - domain_suffix: {match: 'shacombank.com.hk', value: domestic}
+    - domain_suffix: {match: 'ncb.com.hk', value: domestic}
+    - domain_suffix: {match: 'chiyubank.com', value: domestic}
+    - domain_suffix: {match: 'chbank.com', value: domestic}
+    - domain_suffix: {match: 'fubonbank.com.hk', value: domestic}
+    - domain_suffix: {match: 'publicbank.com.hk', value: domestic}
+    - domain_suffix: {match: 'icbcasia.com', value: domestic}
+    - domain_suffix: {match: 'asia.ccb.com', value: domestic}
+    - domain_suffix: {match: 'bankcomm.com.hk', value: domestic}
+    - domain_suffix: {match: 'cncbinternational.com', value: domestic}
+    - domain_suffix: {match: 'hk.cmbchina.com', value: domestic}
+    - domain_suffix: {match: 'cmbwinglungbank.com', value: domestic}
+    - domain_suffix: {match: 'bank.za.group', value: domestic}
+    - domain_suffix: {match: 'bank-invest.za.group', value: domestic}
+    - domain_suffix: {match: 'business-internet-banking.za.group', value: domestic}
+    - domain_suffix: {match: 'mox.com', value: domestic}
+    - domain_suffix: {match: 'welab.bank', value: domestic}
+    - domain_suffix: {match: 'livibank.com', value: domestic}
+    - domain_suffix: {match: 'antbank.hk', value: domestic}
+    - domain_suffix: {match: 'fusionbank.com', value: domestic}
+    - domain_suffix: {match: 'airstarbank.com', value: domestic}
+    - domain_suffix: {match: 'elebank.com', value: domestic}
+    - domain_suffix: {match: 'paob.com.hk', value: domestic}
+    - domain_wildcard: {match: '*', value: overseas}
+
+rules:
+  # 固定 DoH 出口，避免 GeoIP 预解析依赖自身。以下规则也会匹配到这些 IP 的其他连接。
+  - ip_cidr: {match: '1.1.1.1/32', policy: 主节点, no_resolve: true}
+  - ip_cidr: {match: '1.0.0.1/32', policy: 主节点, no_resolve: true}
+  - ip_cidr: {match: '223.5.5.5/32', policy: DIRECT, no_resolve: true}
+  - ip_cidr: {match: '223.6.6.6/32', policy: DIRECT, no_resolve: true}
+  # 1. AI 服务独立分流（优先匹配）
+  # OpenAI / ChatGPT / Codex / Sora
+  - domain_suffix: {match: 'openai.com', policy: OpenAI}
+  - domain_suffix: {match: 'chatgpt.com', policy: OpenAI}
+  - domain_suffix: {match: 'chat.com', policy: OpenAI}
+  - domain_suffix: {match: 'sora.com', policy: OpenAI}
+  - domain_suffix: {match: 'oaistatic.com', policy: OpenAI}
+  - domain_suffix: {match: 'oaistatsig.com', policy: OpenAI}
+  - domain_suffix: {match: 'oaiusercontent.com', policy: OpenAI}
+  - domain_suffix: {match: 'openaimerge.com', policy: OpenAI}
+  - domain_suffix: {match: 'openai.com.cdn.cloudflare.net', policy: OpenAI}
+  - domain: {match: 'openaiapi-site.azureedge.net', policy: OpenAI}
+  - domain: {match: 'openaiassets.blob.core.windows.net', policy: OpenAI}
+  - domain: {match: 'openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net', policy: OpenAI}
+  - domain: {match: 'openaicom.imgix.net', policy: OpenAI}
+  - domain: {match: 'openaicomproductionae4b.blob.core.windows.net', policy: OpenAI}
+  - domain: {match: 'production-openaicom-storage.azureedge.net', policy: OpenAI}
+  - domain_suffix: {match: 'chatgpt.livekit.cloud', policy: OpenAI}
+  - domain_wildcard: {match: 'chatgpt-async-webps-prod-*-*.webpubsub.azure.com', policy: OpenAI}
+  # Claude / Anthropic / Claude Code / Claude Desktop（含 *.livepreview.claude.app）
+  - domain_suffix: {match: 'anthropic.com', policy: Claude}
+  - domain_suffix: {match: 'claude.ai', policy: Claude}
+  - domain_suffix: {match: 'claude.com', policy: Claude}
+  - domain_suffix: {match: 'claude.app', policy: Claude}
+  - domain_suffix: {match: 'clau.de', policy: Claude}
+  - domain_suffix: {match: 'claudemcpclient.com', policy: Claude}
+  - domain_suffix: {match: 'claudemcpcontent.com', policy: Claude}
+  - domain_suffix: {match: 'claudeusercontent.com', policy: Claude}
+  - domain_suffix: {match: 'anthropic.com.cdn.cloudflare.net', policy: Claude}
+  - domain: {match: 'servd-anthropic-website.b-cdn.net', policy: Claude}
+  - domain: {match: 'anthropic.auth0.com', policy: Claude}
+  - domain: {match: 'anthropic-com.ghost.io', policy: Claude}
+  # Claude Code 遥测与错误上报：仅官方列出的 Datadog 精确主机，不整站代理 datadoghq.com
+  - domain: {match: 'http-intake.logs.us5.datadoghq.com', policy: Claude}
+  - domain: {match: 'browser-intake-us5.datadoghq.com', policy: Claude}
+  # Claude IP 兜底：Anthropic 自有地址段（ARIN 登记）；仅匹配直接以 IP 发起的连接，no-resolve 不触发 DNS 解析
+  - ip_cidr: {match: '160.79.104.0/21', policy: Claude, no_resolve: true}
+  - ip_cidr: {match: '153.61.224.0/22', policy: Claude, no_resolve: true}
+  - ip_cidr6: {match: '2607:6bc0::/32', policy: Claude, no_resolve: true}
+  - asn: {match: 'AS399358', policy: Claude, no_resolve: true}
+  # 2. 局域网与私有地址直连
+  - domain: {match: 'localhost', policy: DIRECT}
+  - domain_suffix: {match: 'local', policy: DIRECT}
+  - domain_suffix: {match: 'lan', policy: DIRECT}
+  - ip_cidr: {match: '127.0.0.0/8', policy: DIRECT, no_resolve: true}
+  - ip_cidr: {match: '10.0.0.0/8', policy: DIRECT, no_resolve: true}
+  - ip_cidr: {match: '172.16.0.0/12', policy: DIRECT, no_resolve: true}
+  - ip_cidr: {match: '192.168.0.0/16', policy: DIRECT, no_resolve: true}
+  - ip_cidr: {match: '100.64.0.0/10', policy: DIRECT, no_resolve: true}
+  - ip_cidr: {match: '224.0.0.0/4', policy: DIRECT, no_resolve: true}
+  - ip_cidr6: {match: '::1/128', policy: DIRECT, no_resolve: true}
+  - ip_cidr6: {match: 'fe80::/10', policy: DIRECT, no_resolve: true}
+  - ip_cidr6: {match: 'fc00::/7', policy: DIRECT, no_resolve: true}
+  # 3. 中国大陆常见域名直连（减少 DNS/GeoIP 查询延迟）
+  - domain_suffix: {match: 'cn', policy: DIRECT}
+  - domain_suffix: {match: 'qq.com', policy: DIRECT}
+  - domain_suffix: {match: 'weixin.qq.com', policy: DIRECT}
+  - domain_suffix: {match: 'wechat.com', policy: DIRECT}
+  - domain_suffix: {match: 'tencent.com', policy: DIRECT}
+  - domain_suffix: {match: 'myqcloud.com', policy: DIRECT}
+  - domain_suffix: {match: 'taobao.com', policy: DIRECT}
+  - domain_suffix: {match: 'tmall.com', policy: DIRECT}
+  - domain_suffix: {match: 'alicdn.com', policy: DIRECT}
+  - domain_suffix: {match: 'aliyun.com', policy: DIRECT}
+  - domain_suffix: {match: 'alipay.com', policy: DIRECT}
+  - domain_suffix: {match: 'jd.com', policy: DIRECT}
+  - domain_suffix: {match: '360buyimg.com', policy: DIRECT}
+  - domain_suffix: {match: 'baidu.com', policy: DIRECT}
+  - domain_suffix: {match: 'bdstatic.com', policy: DIRECT}
+  - domain_suffix: {match: 'bilibili.com', policy: DIRECT}
+  - domain_suffix: {match: 'hdslb.com', policy: DIRECT}
+  - domain_suffix: {match: 'zhihu.com', policy: DIRECT}
+  - domain_suffix: {match: 'douyin.com', policy: DIRECT}
+  - domain_suffix: {match: 'bytedance.com', policy: DIRECT}
+  - domain_suffix: {match: 'toutiao.com', policy: DIRECT}
+  - domain_suffix: {match: '163.com', policy: DIRECT}
+  - domain_suffix: {match: '126.com', policy: DIRECT}
+  - domain_suffix: {match: 'weibo.com', policy: DIRECT}
+  - domain_suffix: {match: 'xiaomi.com', policy: DIRECT}
+  - domain_suffix: {match: 'mi.com', policy: DIRECT}
+  - domain_suffix: {match: 'meituan.com', policy: DIRECT}
+  - domain_suffix: {match: 'dianping.com', policy: DIRECT}
+  - domain_suffix: {match: 'ele.me', policy: DIRECT}
+  - domain_suffix: {match: 'ctrip.com', policy: DIRECT}
+  - domain_suffix: {match: '12306.cn', policy: DIRECT}
+  # 4. 香港银行官网及网银直连（仅匹配列出的域名和子域名）
+  # 汇丰、恒生、中银香港、渣打、花旗、星展、华侨银行
+  - domain_suffix: {match: 'hsbc.com.hk', policy: DIRECT}
+  - domain_suffix: {match: 'hk.hsbc.com', policy: DIRECT}
+  - domain_suffix: {match: 'hangseng.com', policy: DIRECT}
+  - domain_suffix: {match: 'bochk.com', policy: DIRECT}
+  # 渣打官网按路径区分地区，www.sc.com 的其他地区页面也会直连。
+  - domain: {match: 'www.sc.com', policy: DIRECT}
+  - domain_suffix: {match: 'sc.com.hk', policy: DIRECT}
+  - domain_suffix: {match: 'hk.sc.com', policy: DIRECT}
+  - domain_suffix: {match: 'standardchartered.com.hk', policy: DIRECT}
+  - domain_suffix: {match: 'citibank.com.hk', policy: DIRECT}
+  - domain_suffix: {match: 'citi.com.hk', policy: DIRECT}
+  - domain_suffix: {match: 'dbs.com.hk', policy: DIRECT}
+  - domain_suffix: {match: 'ocbc.com.hk', policy: DIRECT}
+  # 东亚、大新、上海商业、南洋商业、集友、创兴、富邦、大众银行
+  - domain_suffix: {match: 'hkbea.com', policy: DIRECT}
+  - domain_suffix: {match: 'dahsing.com', policy: DIRECT}
+  - domain_suffix: {match: 'shacombank.com.hk', policy: DIRECT}
+  - domain_suffix: {match: 'ncb.com.hk', policy: DIRECT}
+  - domain_suffix: {match: 'chiyubank.com', policy: DIRECT}
+  - domain_suffix: {match: 'chbank.com', policy: DIRECT}
+  - domain_suffix: {match: 'fubonbank.com.hk', policy: DIRECT}
+  - domain_suffix: {match: 'publicbank.com.hk', policy: DIRECT}
+  # 工银亚洲、建行亚洲、交银香港、中信银行（国际）、招商银行香港分行、招商永隆
+  - domain_suffix: {match: 'icbcasia.com', policy: DIRECT}
+  - domain_suffix: {match: 'asia.ccb.com', policy: DIRECT}
+  - domain_suffix: {match: 'bankcomm.com.hk', policy: DIRECT}
+  - domain_suffix: {match: 'cncbinternational.com', policy: DIRECT}
+  - domain_suffix: {match: 'hk.cmbchina.com', policy: DIRECT}
+  - domain_suffix: {match: 'cmbwinglungbank.com', policy: DIRECT}
+  # 香港数字银行
+  - domain_suffix: {match: 'bank.za.group', policy: DIRECT}
+  - domain_suffix: {match: 'bank-invest.za.group', policy: DIRECT}
+  - domain_suffix: {match: 'business-internet-banking.za.group', policy: DIRECT}
+  - domain_suffix: {match: 'mox.com', policy: DIRECT}
+  - domain_suffix: {match: 'welab.bank', policy: DIRECT}
+  - domain_suffix: {match: 'livibank.com', policy: DIRECT}
+  - domain_suffix: {match: 'antbank.hk', policy: DIRECT}
+  - domain_suffix: {match: 'fusionbank.com', policy: DIRECT}
+  - domain_suffix: {match: 'airstarbank.com', policy: DIRECT}
+  - domain_suffix: {match: 'elebank.com', policy: DIRECT}
+  - domain_suffix: {match: 'paob.com.hk', policy: DIRECT}
+  # 5. 大陆 IP 兜底直连，剩余流量走「其他海外」策略组
+  - geoip: {match: 'CN', policy: DIRECT}
+  - default: {policy: 其他海外}
